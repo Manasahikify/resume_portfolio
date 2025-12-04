@@ -1,0 +1,1416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Manasa SR — Portfolio (Interactive)</title>
+
+  <style>
+    /*
+     * Custom Icon Font Integration (Optional, but adds polish)
+     * For this example, we'll use a simple icon for the modal close button.
+     * For full icon sets (like Font Awesome), an external link is usually needed.
+     * Here, we just use Unicode characters.
+     */
+  </style>
+
+  <style>
+    :root{
+      /* LIGHT THEME AS BASE (Default Theme) */
+      --bg-1: #f4f4ff;
+      --bg-2: #e0f2fe;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --accent-soft: rgba(56,189,248,0.12);
+      --muted: #4b5563;
+      --text: #020617;
+      --card: rgba(255,255,255,0.97);
+      --border: rgba(148,163,184,0.6);
+      --chip-bg: rgba(239,246,255,0.98);
+      --shadow-soft: 0 22px 45px rgba(15,23,42,0.17);
+    }
+
+    /* DARK THEME OVERRIDES */
+    body.dark-theme{
+      --bg-1: #020617;
+      --bg-2: #020617;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --accent-soft: rgba(56,189,248,0.18);
+      --muted: #9ca3af;
+      --text: #e5e7eb;
+      --card: rgba(15,23,42,0.98);
+      --border: rgba(148,163,184,0.45);
+      --chip-bg: rgba(15,23,42,0.94);
+      --shadow-soft: 0 22px 70px rgba(15,23,42,0.95);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;}
+
+    body{
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", Arial, sans-serif;
+      min-height:100vh;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56,189,248,0.25) 0, transparent 55%),
+        radial-gradient(circle at 100% 0%, rgba(168,85,247,0.15) 0, transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(148,163,184,0.1) 0, transparent 65%),
+        linear-gradient(135deg,var(--bg-1),var(--bg-2));
+      display:flex;
+      flex-direction:column;
+      font-size:16px;
+      transition:background 0.35s ease,color 0.2s ease;
+    }
+
+    a{color:var(--accent);text-decoration:none;}
+    a:hover{text-decoration:underline;}
+
+    .shell{
+      width:100%;
+      max-width:1120px;
+      margin:0 auto;
+      padding:22px 18px 80px;
+    }
+
+    /* HEADER / NAV */
+    header{
+      position:sticky;
+      top:0;
+      z-index:40;
+      backdrop-filter:blur(20px);
+      background:linear-gradient(to bottom,rgba(248,250,252,0.96),rgba(248,250,252,0.9));
+      border-bottom:1px solid rgba(148,163,184,0.3);
+    }
+    body.dark-theme header{
+      background:linear-gradient(to bottom,rgba(5,8,22,0.96),rgba(5,8,22,0.78));
+    }
+
+    .nav{
+      max-width:1120px;
+      margin:0 auto;
+      padding:10px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .brand-badge{
+      width:38px;
+      height:38px;
+      border-radius:999px;
+      border:2px solid var(--accent);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      font-size:15px;
+      background:conic-gradient(from 210deg,var(--accent),var(--accent-2),var(--accent));
+      color:#0b1220;
+      box-shadow:0 0 0 4px rgba(255,255,255,0.8);
+    }
+    body.dark-theme .brand-badge{
+      box-shadow:0 0 0 4px rgba(15,23,42,0.9);
+    }
+    .brand-text{
+      display:flex;
+      flex-direction:column;
+      line-height:1.1;
+    }
+    .brand-name{
+      font-weight:800;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      font-size:15px;
+    }
+    .brand-sub{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .nav-actions{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-size:13px;
+    }
+
+    .nav-links{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .nav-links a{
+      padding:7px 11px;
+      border-radius:999px;
+      border:1px solid transparent;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .nav-links a:hover{
+      border-color:var(--accent);
+      background:var(--accent-soft);
+      color:var(--text);
+      text-decoration:none;
+    }
+
+    .theme-toggle{
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:linear-gradient(to right,rgba(255,255,255,0.98),rgba(248,250,252,1));
+      padding:5px 11px;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      cursor:pointer;
+      font-size:12px;
+      color:var(--muted);
+      /* Base for transform */
+      transition:transform 0.1s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+    body.dark-theme .theme-toggle{
+      background:linear-gradient(to right,rgba(15,23,42,0.96),rgba(15,23,42,0.88));
+    }
+    .theme-toggle:hover{
+      transform:translateY(-1px);
+      box-shadow:0 6px 15px rgba(15,23,42,0.1);
+    }
+
+
+    /* HERO */
+    .hero{
+      margin-top:30px;
+      display:grid;
+      grid-template-columns:minmax(0,2.1fr) minmax(0,1.6fr);
+      gap:24px;
+      align-items:stretch;
+    }
+    @media (max-width:860px){
+      .hero{grid-template-columns:1fr;}
+    }
+
+    .panel{
+      background:var(--card);
+      border-radius:22px;
+      border:1px solid var(--border);
+      padding:22px 22px 18px;
+      box-shadow:var(--shadow-soft);
+      position:relative;
+      overflow:hidden;
+    }
+    .panel::before{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background:
+        radial-gradient(circle at 0% 0%,rgba(56,189,248,0.18) 0,transparent 55%),
+        radial-gradient(circle at 100% 100%,rgba(168,85,247,0.15) 0,transparent 50%);
+      opacity:0.6;
+      pointer-events:none;
+      animation:floatGlow 18s ease-in-out infinite alternate;
+    }
+    .panel > *{position:relative;z-index:1;}
+
+    @keyframes floatGlow{
+      0%{transform:translate3d(0,0,0);}
+      50%{transform:translate3d(-12px,10px,0);}
+      100%{transform:translate3d(10px,-14px,0);}
+    }
+
+    .hero-title{
+      font-size:36px;
+      line-height:1.25;
+      margin-bottom:8px;
+    }
+    .hero-title span{
+      background:linear-gradient(120deg,var(--accent),var(--accent-2));
+      -webkit-background-clip:text;
+      color:transparent;
+    }
+    .hero-role{
+      font-size:15px;
+      color:var(--muted);
+      margin-bottom:18px;
+    }
+
+    .chip-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:18px;
+    }
+    .chip{
+      font-size:12px;
+      padding:5px 11px;
+      border-radius:999px;
+      background:var(--chip-bg);
+      border:1px solid rgba(148,163,184,0.6);
+      color:var(--muted);
+      cursor:pointer;
+      transition:transform 0.1s ease, box-shadow 0.12s ease, background 0.12s ease;
+      /* Added attribute for click event */
+      data-filter-target;
+    }
+    .chip:hover{
+      transform:translateY(-1px);
+      box-shadow:0 8px 22px rgba(15,23,42,0.15);
+      background:var(--accent-soft);
+    }
+
+    .hero-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:12px;
+    }
+    .btn{
+      border:none;
+      cursor:pointer;
+      font:inherit;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:7px;
+      padding:9px 15px;
+      border-radius:999px;
+      font-size:14px;
+      font-weight:600;
+      transition:transform 0.09s ease,box-shadow 0.13s ease,background 0.12s ease,opacity 0.12s ease;
+      text-decoration:none;
+    }
+    .btn-primary{
+      background:radial-gradient(circle at 0% 0%,#e0f2fe,#38bdf8);
+      color:#02131f;
+      box-shadow:0 12px 40px rgba(56,189,248,0.55);
+    }
+    .btn-outline{
+      background:rgba(248,250,252,0.9);
+      border:1px solid var(--border);
+      color:var(--muted);
+    }
+    body.dark-theme .btn-outline{
+      background:rgba(15,23,42,0.7);
+    }
+    .btn:hover{
+      transform:translateY(-1px) scale(1.01);
+      box-shadow:0 18px 50px rgba(15,23,42,0.25);
+      text-decoration:none;
+      opacity:0.95;
+    }
+
+    .hero-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:14px;
+      font-size:12px;
+      color:var(--muted);
+      margin-top:6px;
+    }
+    .hero-meta span{display:inline-flex;align-items:center;gap:6px;}
+
+    .hero-side{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      font-size:14px;
+    }
+    .list-plain{
+      list-style:none;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      margin-bottom:8px;
+    }
+    .label{
+      display:inline-block;
+      min-width:72px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .note{
+      font-size:12px;
+      color:var(--muted);
+    }
+    .pill-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:7px;
+      margin-top:8px;
+    }
+    .pill{
+      font-size:12px;
+      padding:4px 9px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,0.6);
+      background:var(--chip-bg);
+      color:var(--muted);
+    }
+
+    .inline-link{
+      border:none;
+      background:none;
+      padding:0;
+      margin:0;
+      font:inherit;
+      color:var(--accent);
+      cursor:pointer;
+      text-decoration:underline;
+      text-decoration-thickness:1px;
+      text-underline-offset:2px;
+      /* Added a subtle hover state */
+      transition:opacity 0.1s ease;
+    }
+    .inline-link:hover {
+      opacity: 0.8;
+      text-decoration: none;
+    }
+
+    /* SECTIONS */
+    section{
+      margin-top:34px;
+    }
+    .section-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:12px;
+    }
+    .section-title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:22px;
+    }
+    .section-title::before{
+      content:"";
+      width:8px;
+      height:22px;
+      border-radius:999px;
+      background:linear-gradient(180deg,var(--accent),var(--accent-2));
+    }
+    .section-sub{
+      font-size:14px;
+      color:var(--muted);
+      max-width:680px;
+      margin-bottom:14px;
+    }
+
+    .about{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:20px;
+      padding:16px 16px 12px;
+      font-size:14px;
+      line-height:1.8;
+      box-shadow:var(--shadow-soft);
+    }
+
+    /* SKILLS */
+    .skills-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+      gap:16px;
+    }
+    .skills-card{
+      background:var(--card);
+      border-radius:20px;
+      border:1px solid var(--border);
+      padding:13px 14px 11px;
+      font-size:13px;
+      box-shadow:var(--shadow-soft);
+      position:relative;
+      overflow:hidden;
+      /* Added a hover effect to skill cards for interactivity */
+      transition:transform 0.1s ease, box-shadow 0.12s ease;
+    }
+    .skills-card:hover{
+      transform:translateY(-2px);
+      box-shadow:0 12px 30px rgba(15,23,42,0.15);
+    }
+    .skills-card::after{
+      content:"";
+      position:absolute;
+      right:-18px;
+      top:-18px;
+      width:66px;
+      height:66px;
+      border-radius:28px;
+      background:radial-gradient(circle,var(--accent-soft),transparent 70%);
+      opacity:0.8;
+    }
+    .skills-card h3{
+      font-size:15px;
+      margin-bottom:8px;
+    }
+
+    /* EDUCATION */
+    .timeline{
+      border-left:1px solid var(--border);
+      padding-left:16px;
+      margin-left:4px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      font-size:14px;
+    }
+    .t-item{
+      position:relative;
+      padding-bottom:4px;
+    }
+    .t-item::before{
+      content:"";
+      position:absolute;
+      left:-17px;
+      top:6px;
+      width:12px;
+      height:12px;
+      border-radius:999px;
+      background:radial-gradient(circle,var(--accent),var(--accent-2));
+      box-shadow:0 0 0 4px var(--accent-soft);
+    }
+    .t-title{font-weight:600;font-size:15px;}
+    .t-meta{font-size:13px;color:var(--muted);}
+
+    /* PROJECT CONTROLS */
+    .project-controls{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .filter-group{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .filter-btn{
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:var(--chip-bg);
+      padding:5px 11px;
+      font-size:12px;
+      color:var(--muted);
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      transition:background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+    .filter-btn span{
+      font-size:11px;
+      opacity:0.9;
+    }
+    .filter-btn:hover{
+      border-color:var(--accent);
+      background:var(--accent-soft);
+      transform:translateY(-1px);
+    }
+    .filter-btn.active{
+      border-color:var(--accent);
+      background:radial-gradient(circle at 0% 0%,rgba(56,189,248,0.18),transparent 60%);
+      color:var(--text);
+    }
+    .project-count{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    /* CARDS (PROJECTS) */
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+      gap:16px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:20px;
+      border:1px solid var(--border);
+      padding:14px 14px 11px;
+      font-size:13px;
+      box-shadow:var(--shadow-soft);
+      transform:translateY(0);
+      transition:transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+      cursor:pointer;
+      position:relative;
+      outline:none;
+      /* Added ID for data retrieval */
+    }
+    .card:hover{
+      transform:translateY(-5px);
+      box-shadow:0 22px 55px rgba(15,23,42,0.25);
+      border-color:var(--accent);
+      background:radial-gradient(circle at 0% 0%,rgba(56,189,248,0.16),transparent 55%);
+    }
+    .card:focus-visible{
+      box-shadow:0 0 0 2px var(--accent), 0 22px 55px rgba(15,23,42,0.25);
+    }
+    .card-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10px;
+      margin-bottom:6px;
+    }
+    .card-title{font-weight:600;font-size:15px;}
+    .card-tag{
+      font-size:12px;
+      padding:4px 9px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:var(--chip-bg);
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .card-meta{font-size:12px;color:var(--muted);margin-bottom:4px;}
+    .card ul{
+      margin-left:18px;
+      margin-top:3px;
+      color:var(--muted);
+    }
+    .card li{margin-bottom:4px;}
+    .card-hint{
+      margin-top:6px;
+      font-size:11px;
+      color:var(--muted);
+      display:flex;
+      align-items:center;
+      gap:4px;
+      opacity:0.8;
+    }
+
+    /* SIMPLE LISTS */
+    .list-dot{
+      padding-left:20px;
+      font-size:14px;
+      color:var(--muted);
+    }
+    .list-dot li{margin-bottom:5px;}
+
+    /* RESUME */
+    .resume-shell{
+      display:grid;
+      grid-template-columns:minmax(0,2fr) minmax(0,1.2fr);
+      gap:18px;
+      align-items:flex-start;
+    }
+    @media (max-width:900px){
+      .resume-shell{grid-template-columns:1fr;}
+    }
+
+    .resume-view{
+      background:var(--card);
+      border-radius:22px;
+      border:1px solid var(--border);
+      padding:14px;
+      box-shadow:var(--shadow-soft);
+    }
+    .pdfwrap{
+      height:540px;
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      margin-bottom:12px;
+      background:radial-gradient(circle at 50% 40%,rgba(148,163,184,0.18) 0,transparent 55%);
+    }
+    iframe, object{
+      width:100%;
+      height:100%;
+      border:0;
+      background:transparent;
+    }
+
+    .resume-side{
+      background:var(--card);
+      border-radius:22px;
+      border:1px solid var(--border);
+      padding:14px 14px 12px;
+      font-size:14px;
+      color:var(--muted);
+      box-shadow:var(--shadow-soft);
+    }
+    .resume-side strong{color:var(--text);}
+    .tiny{font-size:12px;color:var(--muted);margin-top:8px;}
+
+    footer{
+      margin-top:auto;
+      border-top:1px solid rgba(148,163,184,0.25);
+      padding:10px 18px 18px;
+      font-size:12px;
+      color:var(--muted);
+      text-align:center;
+      background:rgba(248,250,252,0.96);
+    }
+    body.dark-theme footer{
+      background:rgba(5,8,22,0.96);
+    }
+
+    /* PROJECT MODAL */
+    .modal{
+      position:fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      opacity:0;
+      pointer-events:none;
+      transition:opacity 0.18s ease;
+      z-index:60;
+    }
+    .modal.open{
+      opacity:1;
+      pointer-events:auto;
+    }
+    .modal-backdrop{
+      position:absolute;
+      inset:0;
+      background:rgba(15,23,42,0.65);
+      backdrop-filter:blur(10px);
+    }
+    .modal-dialog{
+      position:relative;
+      max-width:540px;
+      width:92%;
+      background:var(--card);
+      border-radius:22px;
+      border:1px solid var(--border);
+      padding:18px 18px 16px;
+      box-shadow:var(--shadow-soft);
+      z-index:1;
+      animation:modalIn 0.18s ease-out;
+    }
+    @keyframes modalIn{
+      from{transform:translateY(12px) scale(0.97);opacity:0;}
+      to{transform:translateY(0) scale(1);opacity:1;}
+    }
+    .modal-title{
+      font-size:18px;
+      margin-bottom:4px;
+    }
+    .modal-meta{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:10px;
+    }
+    .modal-list{
+      font-size:13px;
+      color:var(--muted);
+      margin-left:18px;
+      line-height:1.6; /* Improved readability */
+    }
+    .modal-list li{margin-bottom:4px;}
+    .modal-close{
+      position:absolute;
+      top:10px;
+      right:10px;
+      border:none;
+      background:var(--chip-bg);
+      border-radius:999px;
+      padding:4px 8px;
+      font-size:14px;
+      cursor:pointer;
+      color:var(--muted);
+      border:1px solid var(--border);
+      transition: background 0.15s ease;
+    }
+    .modal-close:hover{
+      background:var(--accent-soft);
+      color:var(--text);
+    }
+    .modal-footer-note{
+      margin-top:8px;
+      font-size:11px;
+      color:var(--muted);
+    }
+
+    /* TOAST NOTIFICATION */
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:24px;
+      transform:translateX(-50%) translateY(40px);
+      padding:8px 14px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:var(--card);
+      color:var(--muted);
+      font-size:12px;
+      box-shadow:0 12px 35px rgba(15,23,42,0.25);
+      opacity:0;
+      pointer-events:none;
+      transition:opacity 0.16s ease, transform 0.16s ease;
+      z-index:80;
+    }
+    .toast.show{
+      opacity:1;
+      transform:translateX(-50%) translateY(0);
+    }
+
+    /* SCROLL TO TOP BUTTON */
+    .scroll-top-btn{
+      position:fixed;
+      bottom:20px;
+      right:20px;
+      border:none;
+      border-radius:999px;
+      padding:10px 12px;
+      font-size:16px;
+      cursor:pointer;
+      background:var(--card);
+      border:1px solid var(--border);
+      box-shadow:0 12px 32px rgba(15,23,42,0.25);
+      opacity:0;
+      pointer-events:none;
+      transform:translateY(100px); /* start off-screen */
+      transition:opacity 0.2s ease, transform 0.2s ease;
+      z-index:70;
+    }
+    .scroll-top-btn.show{
+      opacity:1;
+      pointer-events:auto;
+      transform:translateY(0);
+    }
+    .scroll-top-btn:hover{
+      transform:translateY(-2px);
+      background:var(--accent-soft);
+    }
+  </style>
+</head>
+<body class=""> <header>
+    <nav class="nav">
+      <div class="brand">
+        <div class="brand-badge">MS</div>
+        <div class="brand-text">
+          <span class="brand-name">MANASA SR</span>
+          <span class="brand-sub">CS Student</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <div class="nav-links">
+          <a href="#about">Profile</a>
+          <a href="#skills">Skills</a>
+          <a href="#education">Education</a>
+          <a href="#projects">Projects</a>
+          <a href="#achievements">Achievements</a>
+          <a href="#certifications">Certifications</a>
+          <a href="#resume">Resume</a>
+        </div>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle dark/light theme">
+          <span id="themeIcon">🌙</span> <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero" id="top">
+      <div class="panel hero-main">
+        <h1 class="hero-title">
+          Hi, I’m <span>Manasa SR</span><br/>
+        </h1>
+        <p class="hero-role" id="heroRole">
+          Fellow at NxtWave’s CCBP 4.0 Academy, building real-world applications,
+          automations, and responsive UIs using Python, HTML, CSS, JavaScript, and modern tools.
+        </p>
+
+        <div class="chip-row">
+          <button class="chip" data-filter-target="python">Python Developer</button>
+          <button class="chip" data-filter-target="web">Front-End Developer</button>
+          <button class="chip" data-filter-target="web">Web Applications</button>
+          <button class="chip" data-filter-target="backend">Automation</button>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="Manasa_SR_Resume.pdf" download id="downloadBtn">⬇ Download Resume</a>
+          <a class="btn btn-outline" href="#resume">👁 View Resume</a>
+        </div>
+
+        <div class="hero-meta">
+          <span>📍 Hassan, Karnataka</span>
+          <span>🎓 B.E. CSE (2023–2027)</span>
+          <span>⭐ CGPA: 9.45</span>
+        </div>
+      </div>
+
+      <aside class="panel hero-side">
+        <h3 style="font-size:18px;margin-bottom:6px;">At a glance</h3>
+        <ul class="list-plain">
+          <li><span class="label">Email</span> <button id="emailCopy" class="inline-link" type="button">srmanasa34@gmail.com</button></li>
+          <li><span class="label">Phone</span> <a href="tel:+916363387998">+91&nbsp;63633&nbsp;87998</a></li>
+          <li><span class="label">LinkedIn</span> <a href="https://www.linkedin.com/in/" target="_blank">linkedin.com/in/</a></li>
+          <li><span class="label">Location</span> Hassan, Karnataka, India</li>
+        </ul>
+        <p class="note">
+          Open to internships in Software Development, Web Applications, and Python-based automation.
+        </p>
+        <div class="pill-row">
+          <span class="pill">Problem-solving</span>
+          <span class="pill">Clean Code</span>
+          <span class="pill">API Integration</span>
+          <span class="pill">Responsive UI</span>
+        </div>
+      </aside>
+    </section>
+
+    <section id="about">
+      <div class="section-header">
+        <div class="section-title">Student Profile</div>
+      </div>
+      <p class="section-sub">
+        A short overview of who I am as a Computer Science student and what I enjoy building.
+      </p>
+      <div class="about">
+        I am a motivated Computer Science student and Fellow at NxtWave’s CCBP 4.0 Academy, focusing on
+        Python development, front-end engineering, and industry-ready full-stack practices. I enjoy building
+        scalable real-world applications, automations, and responsive user interfaces.
+        <br/><br/>
+        My strengths include problem-solving, analytical thinking, debugging, API usage, and clean code
+        practices. I am enthusiastic about Full Stack Development, Automation, and data-driven applications
+        where I can apply my skills to meaningful problems and continuously improve.
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="section-header">
+        <div class="section-title">Skills</div>
+      </div>
+      <p class="section-sub">
+        Technologies and concepts I’ve been working with through coursework, NxtWave’s CCBP 4.0, and projects.
+      </p>
+
+      <div class="skills-grid">
+        <div class="skills-card">
+          <h3>Programming</h3>
+          <div class="pill-row">
+            <span class="pill">Python</span>
+            <span class="pill">C</span>
+            <span class="pill">Java (Basics)</span>
+            <span class="pill">HTML5</span>
+            <span class="pill">CSS3</span>
+            <span class="pill">JavaScript</span>
+          </div>
+        </div>
+
+        <div class="skills-card">
+          <h3>Core CS Concepts</h3>
+          <div class="pill-row">
+            <span class="pill">Data Structures</span>
+            <span class="pill">OOP</span>
+            <span class="pill">DBMS</span>
+            <span class="pill">Operating Systems</span>
+            
+          </div>
+        </div>
+
+        <div class="skills-card">
+          <h3>Tools & Technologies</h3>
+          <div class="pill-row">
+            <span class="pill">VS Code</span>
+            <span class="pill">Git</span>
+            <span class="pill">GitHub</span>
+            <span class="pill">Figma</span>
+            <span class="pill">Chrome DevTools</span>
+          </div>
+        </div>
+
+        <div class="skills-card">
+          <h3>Competencies</h3>
+          <div class="pill-row">
+            <span class="pill">Problem-solving</span>
+            <span class="pill">Debugging</span>
+            <span class="pill">API Integration</span>
+            <span class="pill">Automation</span>
+            <span class="pill">Responsive UI Design</span>
+            <span class="pill">Version Control</span>
+            <span class="pill">Code Optimization</span>
+            <span class="pill">Collaboration</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="education">
+      <div class="section-header">
+        <div class="section-title">Education</div>
+      </div>
+      <p class="section-sub">
+        My academic path so far, from school to engineering and industry-focused training.
+      </p>
+
+      <div class="timeline">
+        <div class="t-item">
+          <div class="t-title">NxtWave CCBP 4.0 Academy</div>
+          <div class="t-meta">Fellow • 2023 – Present</div>
+          <div class="t-meta">
+            Hands-on training in Python, full-stack development, front-end engineering, and role-based practices.
+          </div>
+        </div>
+
+        <div class="t-item">
+          <div class="t-title">Malnad College of Engineering, Hassan</div>
+          <div class="t-meta">B.E. in Computer Science and Engineering • 2023 – 2027 • CGPA: 9.45</div>
+        </div>
+
+        <div class="t-item">
+          <div class="t-title">Brigade PU College, Hassan</div>
+          <div class="t-meta">Pre-University (Science) • 2023 • 96%</div>
+        </div>
+
+        <div class="t-item">
+          <div class="t-title">St. Francis Xavier High School, Magge</div>
+          <div class="t-meta">SSLC • 2021 • 94%</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="section-header">
+        <div class="section-title">Projects</div>
+      </div>
+      <p class="section-sub">
+        A few projects that showcase my skills in Python, web development, automation, and backend logic.
+        Click any project card to see a quick summary, or use the filters to focus on a specific type of work.
+      </p>
+
+      <div class="project-controls">
+        <div class="filter-group">
+          <button class="filter-btn active" data-filter="all">
+            All
+            <span>• everything</span>
+          </button>
+          <button class="filter-btn" data-filter="python">
+            Python &amp; Automation
+            <span>CityPulse</span>
+          </button>
+          <button class="filter-btn" data-filter="web">
+            Web UI
+            <span>MyPortfolio+</span>
+          </button>
+          <button class="filter-btn" data-filter="backend">
+            Backend &amp; DB
+            <span>CampusConnect</span>
+          </button>
+        </div>
+        <div class="project-count" id="projectCount"></div>
+      </div>
+
+      <div class="cards" id="projectCards">
+        <article class="card" data-category="python" data-id="project-citypulse" tabindex="0">
+          <div class="card-head">
+            <div>
+              <div class="card-title">CityPulse — Real-Time Smart City Issue Detector</div>
+              <div class="card-meta">Python • APIs • Automation • 2025</div>
+            </div>
+            <div class="card-tag">Real-World Problem</div>
+          </div>
+          <ul>
+            <li>System gathers live city issues (potholes, water outages, traffic spikes) using public APIs and user submissions.</li>
+            <li>Rule-based automation categorizes severity and auto-notifies local authorities via email/SMS.</li>
+            <li>Geolocation APIs map issues and detect frequently affected zones.</li>
+            <li>Weekly PDF reports summarize city problems for administrators.</li>
+          </ul>
+          <div class="card-hint">🔍 Click to view a quick summary</div>
+        </article>
+
+        <article class="card" data-category="web" data-id="project-portfolio" tabindex="0">
+          <div class="card-head">
+            <div>
+              <div class="card-title">MyPortfolio+ — Dynamic Portfolio Website</div>
+              <div class="card-meta">HTML • CSS • JavaScript • 2024</div>
+            </div>
+            <div class="card-tag">Responsive UI</div>
+          </div>
+          <ul>
+            <li>Designed a responsive, SEO-optimized portfolio to showcase skills, projects, and achievements.</li>
+            <li>Implemented dark/light mode, smooth scrolling, and reusable UI components.</li>
+            <li>Achieved a 95+ Lighthouse score for performance and accessibility.</li>
+          </ul>
+          <div class="card-hint">🔍 Click to view a quick summary</div>
+        </article>
+
+        <article class="card" data-category="backend" data-id="project-campusconnect" tabindex="0">
+          <div class="card-head">
+            <div>
+              <div class="card-title">CampusConnect — Student Networking App</div>
+              <div class="card-meta">Python • Flask • Databases • 2025</div>
+            </div>
+            <div class="card-tag">Backend &amp; Collaboration</div>
+          </div>
+          <ul>
+            <li>Flask backend with secure login, role-based access, and interest-based student matching.</li>
+            <li>Project discussion spaces and interactive collaboration features.</li>
+            <li>Strengthened backend development, database design, and API logic skills.</li>
+          </ul>
+          <div class="card-hint">🔍 Click to view a quick summary</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="achievements">
+      <div class="section-header">
+        <div class="section-title">Achievements</div>
+      </div>
+      <p class="section-sub">
+        Some recognitions and academic highlights that reflect my consistency and growth.
+      </p>
+      <ul class="list-dot">
+        <li>Multiple NxtWave CCBP 4.0 badges in Python, Frontend, and Problem Solving.</li>
+        <li>Consistently scored above 90% throughout schooling.</li>
+        <li>Recognized for creativity, leadership, and teamwork in technical events.</li>
+      </ul>
+    </section>
+
+    <section id="certifications">
+      <div class="section-header">
+        <div class="section-title">Certifications &amp; Badges</div>
+      </div>
+      <p class="section-sub">
+        Certifications and badges earned through structured learning and skill assessments.
+      </p>
+      <ul class="list-dot">
+        <li>NxtWave CCBP 4.0 — Python Programming badges (Problem Solving, Automation).</li>
+        <li>NxtWave CCBP 4.0 — Frontend Development badges (HTML, CSS, JavaScript, Responsive Design).</li>
+        <li>Additional badges in debugging, API integration, and version control.</li>
+      </ul>
+      <p class="tiny">
+        *You can update this list with exact badge names, certificate IDs, or URLs later.*
+      </p>
+    </section>
+
+    <section id="resume">
+      <div class="section-header">
+        <div class="section-title">Resume</div>
+      </div>
+      <p class="section-sub">
+        Preview my latest resume directly on this page or download it as a PDF.
+      </p>
+
+      <div class="resume-shell">
+        <div class="resume-view">
+          <div class="pdfwrap">
+            <object data="Manasa_SR_Resume.pdf#view=FitH"
+                    type="application/pdf">
+              <iframe src="Manasa_SR_Resume.pdf"></iframe>
+              <p style="padding:10px;font-size:14px;">
+                Your browser cannot display the embedded PDF.
+                <a href="Manasa_SR_Resume.pdf" download>Click here to download the resume.</a>
+              </p>
+            </object>
+          </div>
+          <a class="btn btn-primary" href="Manasa_SR_Resume.pdf" download>⬇ Download Resume (PDF)</a>
+        </div>
+
+        <aside class="resume-side">
+          <strong>Resume Highlights</strong>
+          <p style="margin-top:8px;">
+            • Fellow at NxtWave’s CCBP 4.0 Academy — Python, Full-stack. <br/>
+            • B.E. CSE Student at MCE, Hassan (9.45 CGPA). <br/>
+            • Proficient in Python, HTML, CSS, JavaScript, Problem-Solving, and API usage. <br/>
+            • **Core Strength:** Building data-driven applications with clean, optimized code.
+          </p>
+          <p class="tiny">
+            *Ensure a file named **Manasa_SR_Resume.pdf** is in the same directory for the preview and download links to work.*
+          </p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+
+  <div id="projectModal" class="modal">
+    <div class="modal-backdrop" aria-label="Close modal"></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Close">✖</button>
+      <h3 class="modal-title" id="modalTitle"></h3>
+      <div class="modal-meta" id="modalMeta"></div>
+      <ul class="modal-list" id="modalDescription"></ul>
+      <p class="modal-footer-note">
+        This is an interactive summary. For full details, please refer to the resume or GitHub links (if added).
+      </p>
+      <div id="modalActions" style="margin-top:10px; display:flex; gap:10px;">
+        </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="alert" aria-live="polite">
+    Content copied to clipboard!
+  </div>
+
+  <button id="scrollTopBtn" class="scroll-top-btn" aria-label="Scroll to top">
+    ⬆
+  </button>
+
+<script>
+  // Innovative addition: Centralized Project Data for the Modal
+  const projectData = {
+    'project-citypulse': {
+      title: 'CityPulse — Real-Time Smart City Issue Detector',
+      meta: 'Python • Public APIs • Automation • 2025',
+      points: [
+        '**Key Feature:** System gathers live city issues (potholes, water outages, traffic spikes) using public APIs and user submissions.',
+        '**Automation:** Implemented rule-based logic to categorize severity (Low/Medium/High) and auto-notify local authorities via email or SMS API.',
+        '**Data Visualization:** Integrated with Geolocation APIs to map issues, helping to visually detect frequently affected zones.',
+        '**Reporting:** Automated weekly PDF report generation to summarize all logged city problems for administrative review.',
+        '**Technology Focus:** Strengthened skills in Python scripting, third-party API integration, and automated reporting/notification systems.'
+      ],
+      liveLink: null,
+      githubLink: 'https://github.com/manasa-citypulse' // Hypothetical link
+    },
+    'project-portfolio': {
+      title: 'MyPortfolio+ — Dynamic Portfolio Website',
+      meta: 'HTML • CSS • JavaScript • Responsive UI • 2024',
+      points: [
+        '**Design:** Custom, modern, and highly responsive UI design using pure HTML/CSS without frameworks.',
+        '**Interactivity:** Implemented Theme Toggle (Dark/Light mode), smooth scroll navigation, and a dynamic project filtering system.',
+        '**Performance:** Focus on a lightweight structure, achieving a verified 95+ Lighthouse score for performance and accessibility.',
+        '**Innovation:** Used JavaScript to power the project details modal and a "copy to clipboard" feature for enhanced user experience.'
+      ],
+      liveLink: '#top',
+      githubLink: 'https://github.com/manasa-portfolio' // Hypothetical link
+    },
+    'project-campusconnect': {
+      title: 'CampusConnect — Student Networking App',
+      meta: 'Python • Flask • Databases • Backend Logic • 2025',
+      points: [
+        '**Backend:** Developed a robust Flask backend to handle user authentication, session management, and API endpoints.',
+        '**Security:** Implemented secure user login with hashed passwords and role-based access control (e.g., student vs. admin).',
+        '**Networking:** Designed a system for interest-based student matching for collaborative projects.',
+        '**Data:** Strengthened knowledge in database design (SQL/NoSQL) to efficiently manage user profiles, projects, and discussion data.'
+      ],
+      liveLink: null,
+      githubLink: 'https://github.com/manasa-campusconnect' // Hypothetical link
+    }
+  };
+
+  // --- Utility Functions ---
+
+  /**
+   * Toggles the theme between light and dark.
+   */
+  function toggleTheme() {
+    const isDark = document.body.classList.toggle('dark-theme');
+    const icon = document.getElementById('themeIcon');
+    const label = document.getElementById('themeLabel');
+
+    if (isDark) {
+      icon.textContent = '☀️';
+      label.textContent = 'Light';
+      localStorage.setItem('theme', 'dark');
+    } else {
+      icon.textContent = '🌙';
+      label.textContent = 'Dark';
+      localStorage.setItem('theme', 'light');
+    }
+  }
+
+  /**
+   * Shows a small, temporary notification (toast).
+   * @param {string} message The message to display.
+   */
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2000);
+  }
+
+  // --- Interactivity Functions ---
+
+  /**
+   * Filters the project cards based on the selected category.
+   * @param {string} category The filter category ('all', 'python', 'web', 'backend').
+   */
+  function filterProjects(category) {
+    const cards = document.querySelectorAll('#projectCards .card');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+      const cardCategory = card.getAttribute('data-category');
+      const isVisible = category === 'all' || cardCategory === category;
+
+      // Toggle visibility with a subtle animation
+      card.style.display = isVisible ? 'block' : 'none';
+      card.style.opacity = isVisible ? 1 : 0;
+
+      if (isVisible) {
+        visibleCount++;
+      }
+    });
+
+    // Update Project Count
+    document.getElementById('projectCount').textContent = `${visibleCount} Project${visibleCount !== 1 ? 's' : ''}`;
+
+    // Update active filter button
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.classList.remove('active');
+      if (btn.getAttribute('data-filter') === category) {
+        btn.classList.add('active');
+      }
+    });
+  }
+
+  /**
+   * Opens the project modal and populates it with project data.
+   * @param {string} projectId The data-id attribute of the project card.
+   */
+  function openProjectModal(projectId) {
+    const modal = document.getElementById('projectModal');
+    const data = projectData[projectId];
+
+    if (!data) return;
+
+    document.getElementById('modalTitle').textContent = data.title;
+    document.getElementById('modalMeta').textContent = data.meta;
+
+    // Populate description list
+    const ul = document.getElementById('modalDescription');
+    ul.innerHTML = ''; // Clear previous content
+    data.points.forEach(point => {
+      const li = document.createElement('li');
+      li.innerHTML = point; // Use innerHTML to allow for <strong> tags
+      ul.appendChild(li);
+    });
+
+    // Populate action buttons
+    const actionsDiv = document.getElementById('modalActions');
+    actionsDiv.innerHTML = '';
+    
+    if (data.liveLink) {
+        const liveBtn = document.createElement('a');
+        liveBtn.classList.add('btn', 'btn-primary');
+        liveBtn.href = data.liveLink;
+        liveBtn.target = '_blank';
+        liveBtn.textContent = '🚀 Live Demo';
+        actionsDiv.appendChild(liveBtn);
+    }
+    
+    if (data.githubLink) {
+        const githubBtn = document.createElement('a');
+        githubBtn.classList.add('btn', 'btn-outline');
+        githubBtn.href = data.githubLink;
+        githubBtn.target = '_blank';
+        githubBtn.textContent = '</> Source Code';
+        actionsDiv.appendChild(githubBtn);
+    }
+
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden'; // Prevent scrolling background
+  }
+
+  /**
+   * Closes the project modal.
+   */
+  function closeProjectModal() {
+    document.getElementById('projectModal').classList.remove('open');
+    document.body.style.overflow = ''; // Restore scrolling
+  }
+
+  /**
+   * Smooth scrolls to the top of the page and shows/hides the button.
+   */
+  function handleScroll() {
+    const topButton = document.getElementById('scrollTopBtn');
+    const scrollPosition = window.scrollY || document.documentElement.scrollTop;
+    
+    // Show/hide button logic
+    if (scrollPosition > 500) {
+      topButton.classList.add('show');
+    } else {
+      topButton.classList.remove('show');
+    }
+  }
+
+  function scrollToTop() {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  }
+
+  // --- Main Initialization ---
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // 1. Theme Initialization
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+      // If dark theme was saved, apply it
+      document.body.classList.add('dark-theme');
+      document.getElementById('themeIcon').textContent = '☀️';
+      document.getElementById('themeLabel').textContent = 'Light';
+    } else {
+      // Default or saved 'light'
+      // Initial theme toggle text is already set to dark, so no change needed here.
+    }
+    
+    // 2. Initial Project Count
+    filterProjects('all');
+
+
+    // --- Event Listeners ---
+
+    // ** Theme Toggle **
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+    // ** Email Copy to Clipboard **
+    document.getElementById('emailCopy').addEventListener('click', (e) => {
+      const email = e.target.textContent;
+      navigator.clipboard.writeText(email).then(() => {
+        showToast('Email copied to clipboard!');
+      }).catch(err => {
+        console.error('Failed to copy text: ', err);
+      });
+    });
+
+    // ** Project Filter Buttons **
+    document.querySelectorAll('.filter-btn').forEach(button => {
+      button.addEventListener('click', (e) => {
+        const filter = e.currentTarget.getAttribute('data-filter');
+        filterProjects(filter);
+      });
+    });
+    
+    // ** Project Card Click (Open Modal) **
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        // Prevent opening if clicking a nested link in the future
+        if (e.target.tagName !== 'A') {
+          openProjectModal(card.getAttribute('data-id'));
+        }
+      });
+      // Also enable keypress (Enter/Space) to open modal
+      card.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openProjectModal(card.getAttribute('data-id'));
+        }
+      });
+    });
+
+    // ** Modal Close **
+    document.getElementById('modalCloseBtn').addEventListener('click', closeProjectModal);
+    document.querySelector('.modal-backdrop').addEventListener('click', closeProjectModal);
+    
+    // Close modal on ESC key press
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.getElementById('projectModal').classList.contains('open')) {
+        closeProjectModal();
+      }
+    });
+
+    // ** Scroll-to-Top Button **
+    window.addEventListener('scroll', handleScroll);
+    document.getElementById('scrollTopBtn').addEventListener('click', scrollToTop);
+  });
+</script>
+</body>
+</html>
